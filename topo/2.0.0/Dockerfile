@@ -18,16 +18,15 @@ ARG VCF2MAF_PY_VERSION=0.1.3
 LABEL maintainer="jonas.almlof@scilifelab.uu.se"
 LABEL version=${VERSION}
 LABEL topo=${VERSION}
-LABEL topo_commit=${TOPO_COMMIT}
+LABEL topo-commit=${TOPO_COMMIT}
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
 # hadolint ignore=DL3008
 RUN apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates curl git procps \
-    && rm -rf /var/lib/apt/lists/*
-
-RUN pip install --no-cache-dir uv==${UV_VERSION} \
+    && rm -rf /var/lib/apt/lists/* \
+    && pip install --no-cache-dir uv==${UV_VERSION} \
     && git clone https://github.com/viktorlj/tissue-classifier.git /opt/tissue-classifier \
     && git -C /opt/tissue-classifier checkout ${TOPO_COMMIT} \
     && rm -rf /opt/tissue-classifier/.git
@@ -40,9 +39,8 @@ RUN uv export --frozen --no-hashes --no-emit-project --no-dev -o /tmp/requiremen
     && pip install --no-cache-dir -r /tmp/requirements.cpu.txt \
     && pip install --no-cache-dir --no-deps -e . \
     && pip install --no-cache-dir vcf2maf-py==${VCF2MAF_PY_VERSION} \
-    && rm /tmp/requirements*.txt
-
-RUN base=https://github.com/viktorlj/tissue-classifier/releases/download/v${VERSION} \
+    && rm /tmp/requirements*.txt \
+    && base=https://github.com/viktorlj/tissue-classifier/releases/download/v${VERSION} \
     && curl -fsSLO ${base}/SHA256SUMS.txt \
     && curl -fsSLO ${base}/primary_50pct_blend.tar.gz \
     && curl -fsSLO ${base}/fallback_without_cna.tar.gz \
@@ -50,9 +48,8 @@ RUN base=https://github.com/viktorlj/tissue-classifier/releases/download/v${VERS
     && tar -xzf primary_50pct_blend.tar.gz \
     && tar -xzf fallback_without_cna.tar.gz \
     && rm -f ./*.tar.gz SHA256SUMS.txt \
-    && chmod -R a+rX /opt/tissue-classifier
-
-RUN mkdir -p /opt/liftover \
+    && chmod -R a+rX /opt/tissue-classifier \
+    && mkdir -p /opt/liftover \
     && curl -fsSL -o /opt/liftover/hg38ToHg19.over.chain.gz \
         https://hgdownload.soe.ucsc.edu/goldenPath/hg38/liftOver/hg38ToHg19.over.chain.gz \
     && gzip -t /opt/liftover/hg38ToHg19.over.chain.gz \
