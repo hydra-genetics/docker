@@ -13,15 +13,14 @@ RUN apt-get update && apt-get install --no-install-recommends -y \
     libxml2-dev \
     zlib1g-dev \
     && apt-get clean \
-    && rm -rf /var/lib/apt/lists/*
-
-RUN R -e "options(timeout = 3000); \
+    && rm -rf /var/lib/apt/lists/* \
+    && R -e "options(timeout = 3000); \
     install.packages(c('BiocManager', 'remotes', 'optparse', 'jsonlite', 'randomForest')); \
     BiocManager::install(c('Biostrings', 'biomaRt', 'GenomeInfoDb', 'GenomicRanges', 'IRanges', 'Rsamtools', \
     'S4Vectors', 'SummarizedExperiment', 'VariantAnnotation', 'BSgenome', \
     'BSgenome.Hsapiens.UCSC.hg19', 'BSgenome.Hsapiens.UCSC.hg38'), ask = FALSE, update = FALSE); \
-    install.packages(c('data.table', 'ggplot2', 'patchwork', 'stringr', 'httr'))" && \
-    rm -rf /tmp/*
+    install.packages(c('data.table', 'ggplot2', 'patchwork', 'stringr', 'httr'))" \
+    && rm -rf /tmp/*
 
 WORKDIR /opt/JumbleCNV
 RUN git clone https://github.com/ClinSeq/JumbleCNV.git . && \
